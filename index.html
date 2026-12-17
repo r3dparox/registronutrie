@@ -1,0 +1,1080 @@
+<!doctype html>
+<!-- Registro nutrizionale comportamentale · v1.2.0 · versione completa (con alimenti precaricati) -->
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f3ee">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Registro">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <title>Registro nutrizionale</title>
+  <style>
+    :root {
+      --bg: #f6f3ee; --card: #ffffff; --ink: #23211e; --muted: #7a746b; --line: #e4ded4;
+      --accent: #2f7d6d; --accent-soft: #e3f0ec; --warn: #b4542f; --warn-soft: #f8e7df; --gold: #9a7a1c;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); }
+    body { font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: #fff;
+      font-size: 16px; min-width: 0;
+    }
+    textarea { resize: vertical; min-height: 60px; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    label { display: block; font-size: .78rem; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+    h1, h2, h3 { margin: 0; }
+    .app { max-width: 760px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) 12px calc(86px + env(safe-area-inset-bottom)); }
+    header.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 2px 12px; }
+    header.top h1 { font-size: 1.35rem; letter-spacing: -.01em; }
+    .sub { color: var(--muted); font-size: .85rem; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 8px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .btn {
+      border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 12px; cursor: pointer;
+      font-weight: 600; white-space: nowrap;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.ghost { background: transparent; border-color: transparent; color: var(--accent); padding: 6px 8px; }
+    .btn.danger { color: var(--warn); }
+    .btn.small { padding: 5px 9px; font-size: .85rem; }
+    .btn.block { width: 100%; }
+    .btn:disabled { opacity: .45; }
+    .icon { border: 0; background: transparent; padding: 6px 8px; font-size: 1.05rem; cursor: pointer; color: var(--muted); }
+    .datenav { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .datenav .label { flex: 1; text-align: center; font-weight: 700; }
+    .datenav .label small { display: block; font-weight: 500; color: var(--muted); }
+    .datenav .btn { min-width: 44px; }
+    .meal { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+    .meal:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+    .meal-head { display: grid; grid-template-columns: 112px 1fr; gap: 6px; align-items: end; margin-bottom: 6px; }
+    .meal-title { font-weight: 800; font-size: 1.05rem; margin-bottom: 6px; }
+    .meal-title input { font-weight: 700; }
+    .tag { display: inline-block; font-size: .7rem; padding: 2px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .tag.warn { background: var(--warn-soft); color: var(--warn); }
+    .sect { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin: 8px 0 4px; display: flex; justify-content: space-between; align-items: center; }
+    .items { list-style: none; margin: 0; padding: 0; }
+    .item { display: grid; grid-template-columns: 1fr 64px 56px 30px; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+    .item .nm { font-size: .95rem; }
+    .item .nm small { display: block; color: var(--muted); font-size: .75rem; }
+    .item input { padding: 5px 6px; text-align: center; }
+    .item .kc { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .empty { color: var(--muted); font-size: .88rem; padding: 4px 0; }
+    .same { display: flex; align-items: center; justify-content: space-between; background: var(--accent-soft); border-radius: 10px; padding: 7px 10px; color: var(--accent); font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .summary { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-variant-numeric: tabular-nums; }
+    .summary .v { text-align: right; font-weight: 600; }
+    .summary .tot { border-top: 1px solid var(--line); padding-top: 4px; font-weight: 800; }
+    .balance { font-size: 1.6rem; font-weight: 800; text-align: center; padding: 6px 0 2px; }
+    .neg { color: var(--accent); } .pos { color: var(--warn); }
+    .list-item { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .list-item .grow { flex: 1; min-width: 0; }
+    .list-item .grow small { display: block; color: var(--muted); }
+    .list-item .k { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .seg { display: flex; background: #ece7df; border-radius: 10px; padding: 3px; margin-bottom: 12px; }
+    .seg button { flex: 1; border: 0; background: transparent; padding: 7px; border-radius: 8px; font-weight: 600; color: var(--muted); }
+    .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; }
+    .switch input { width: 50px; height: 28px; appearance: none; -webkit-appearance: none; background: #d8d2c8; border-radius: 99px; position: relative; border: 0; padding: 0; flex: none; transition: background .15s; }
+    .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+    .switch input:checked { background: var(--accent); }
+    .switch input:checked::after { left: 25px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { display: inline-flex; align-items: center; gap: 4px; background: #f1ede6; border-radius: 99px; padding: 4px 6px 4px 11px; font-size: .9rem; }
+    .chip button { border: 0; background: transparent; color: var(--muted); padding: 0 4px; font-size: 1rem; }
+    nav.tabs {
+      position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.96); border-top: 1px solid var(--line);
+      display: flex; justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 20;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    nav.tabs button { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: .68rem; color: var(--muted); padding: 3px 4px; min-width: 58px; font-weight: 600; }
+    nav.tabs button span { font-size: 1.3rem; line-height: 1.2; }
+    nav.tabs button.on { color: var(--accent); }
+    .week-day { margin-bottom: 12px; }
+    .week-day > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .week-day > summary::-webkit-details-marker { display: none; }
+    .week-day > summary .sub { font-weight: 500; }
+    .week-day[open] > summary { margin-bottom: 8px; }
+    /* modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(30,25,20,.38); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+    .modal { background: var(--bg); width: 100%; max-width: 640px; max-height: 92vh; overflow: auto; border-radius: 18px 18px 0 0; padding: 14px 14px calc(18px + env(safe-area-inset-bottom)); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; position: sticky; top: -14px; background: var(--bg); padding: 4px 0; z-index: 2; }
+    .modal-head h2 { font-size: 1.1rem; }
+    .pick { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 2px; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .pick small { color: var(--muted); display: block; }
+    .ing { display: grid; grid-template-columns: 1fr 58px 70px 30px; gap: 6px; align-items: center; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+    .ing input { padding: 6px; }
+    .hint { color: var(--muted); font-size: .82rem; margin: 4px 0 8px; }
+    .toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 9px 14px; border-radius: 10px; font-size: .9rem; z-index: 80; opacity: 0; transition: opacity .2s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+    .update-bar { position: fixed; left: 12px; right: 12px; top: max(10px, env(safe-area-inset-top)); z-index: 90; background: var(--accent); color: #fff; border: 0; border-radius: 12px; padding: 12px 14px; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.18); display: none; max-width: 640px; margin: 0 auto; }
+    .update-bar.show { display: block; }
+    /* registro cartaceo */
+    .paper { background: #fff; border: 1px solid #bdb6aa; padding: 12px; font-size: .82rem; }
+    .paper-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; gap: 8px; }
+    .paper-head .title { font-weight: 800; letter-spacing: .04em; font-size: .9rem; }
+    .paper-head .date { border: 1px solid #555; padding: 3px 8px; font-weight: 700; }
+    .paper-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.reg { border-collapse: collapse; width: 100%; min-width: 640px; }
+    table.reg th, table.reg td { border: 1px solid #8f887c; padding: 4px 5px; vertical-align: top; }
+    table.reg th { background: #e9e5de; font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; font-weight: 700; }
+    table.reg td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.reg tr.totrow td { font-weight: 800; background: #f3f0ea; }
+    .reg-items div { margin: 1px 0; }
+    .reg-items .k { color: #555; }
+    .eq { color: #777; font-style: italic; }
+    .paper-bottom { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; margin-top: 10px; }
+    table.mini { border-collapse: collapse; width: 100%; }
+    table.mini td { border: 1px solid #8f887c; padding: 3px 6px; }
+    table.mini td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; width: 70px; }
+    table.mini tr.hl td { background: #e9e5de; font-weight: 800; }
+    .paper-notes { margin-top: 10px; border: 1px solid #8f887c; padding: 6px 8px; min-height: 36px; white-space: pre-wrap; }
+    .print-only { display: none; }
+    @media (max-width: 420px) {
+      .paper-bottom { grid-template-columns: 1fr; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body { background: #fff; }
+      nav.tabs, .no-print, header.top, .datenav, .toast { display: none !important; }
+      .app { max-width: none; padding: 0; }
+      .paper { border: 0; padding: 0; font-size: 9.5pt; }
+      .paper + .paper { break-before: page; }
+      .paper-scroll { overflow: visible; }
+      table.reg { min-width: 0; }
+      .print-only { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app"></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="oggi"><span>📝</span>Giornata</button>
+    <button data-tab="settimana"><span>📅</span>Settimana</button>
+    <button data-tab="alimenti"><span>🍝</span>Alimenti</button>
+    <button data-tab="registro"><span>📖</span>Registro</button>
+    <button data-tab="impostazioni"><span>⚙️</span>Impostazioni</button>
+  </nav>
+  <div id="modalRoot"></div>
+  <div class="toast" id="toast"></div>
+  <button class="update-bar no-print" id="updateBar" type="button">Aggiornamento disponibile: tocca per ricaricare</button>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // ---------- Salvataggio (stesso schema di bbx scoreboard: una chiave, JSON, validazione al caricamento) ----------
+    const STORAGE_KEY = 'registro-nutrizionale-v1';
+    const APP_VERSION = '1.2.0';
+    const SCHEMA_VERSION = 1;
+    const DEFAULT_SHIFTS = ['Mattina', 'Pomeriggio', 'Notte', 'Smonto notte', 'Riposo', 'Ferie'];
+    const MEALS = [
+      { key: 'colazione', label: 'Colazione', time: '08:00' },
+      { key: 'merenda1', label: 'Merenda', time: '10:30' },
+      { key: 'pranzo', label: 'Pranzo', time: '13:00' },
+      { key: 'merenda2', label: 'Merenda', time: '16:30' },
+      { key: 'cena', label: 'Cena', time: '20:00' }
+    ];
+    const STEP_FACTOR = 0.0005;
+    const THERMO_PCT = 0.10;
+
+    const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+    const shortId = () => uid().replace(/-/g, '').slice(0, 8).toUpperCase();
+
+    // ---------- Dati precaricati (dal quaderno). PRELOAD = false nella versione "vuota" ----------
+    const PRELOAD = true;
+    // "dal" = versione del pacchetto in cui la voce è entrata: agli aggiornamenti si aggiungono solo le voci nuove.
+    const SEED = {
+      version: 1,
+      foods: [
+        // [nome, porzione di riferimento, kcal, dal]
+        ['Prosciutto cotto', '1 fetta', 30, 1], ['Grana', '1 fetta', 74, 1], ['Filetti di merluzzo', '100 g', 176, 1],
+        ['Patate fritte', '100 g', 150, 1], ['Patate', '100 g', 80, 1], ['Straccetti', '100 g', 171, 1],
+        ['Stracchino light', '100 g', 171, 1], ['Yogurt bianco dolce', '1 vasetto 125 g', 115, 1],
+        ['Donut zucchero', '1 pezzo', 200, 1], ['Muffin Nutella', '1 pezzo', 230, 1], ['Cappuccino', '1 tazza', 80, 1],
+        ['Mini donut cacao', '1 pezzo', 80, 1], ['Peperone ripieno + verdure', '1 porzione', 400, 1],
+        ['Pasta secca', '70 g', 250, 1], ['Guanciale', '50 g', 327, 1], ['Pecorino', '50 g', 200, 1], ['Uova', '3 uova', 200, 1],
+        ['Ragù', 'ricetta', 3890, 1], ['Besciamella', '1 l latte, 100 g farina, 100 g burro', 1500, 1],
+        ['Pasta fresca all\'uovo', '500 g', 650, 1], ['Parmigiano', '150 g', 590, 1]
+      ],
+      dishes: [
+        // { nome, porzioni, porzione, ingredienti: [[nome alimento, quantità]], dal }
+        { name: 'Carbonara', portions: 4, portionLabel: '70 g di pasta', ingredients: [['Pasta secca', 4], ['Guanciale', 1], ['Pecorino', 1], ['Uova', 1]], since: 1 },
+        { name: 'Pasticcio al ragù', portions: 24, portionLabel: '1 porzione', ingredients: [['Ragù', 1], ['Besciamella', 1], ['Pasta fresca all\'uovo', 1], ['Parmigiano', 1]], since: 1 }
+      ]
+    };
+
+    function mergeSeed(st) {
+      const from = st.settings.seedVersion || 0;
+      if (!PRELOAD || from >= SEED.version) return false;
+      const lc = x => String(x || '').trim().toLowerCase();
+      SEED.foods.filter(f => f[3] > from).forEach(([name, portion, kcal]) => {
+        if (!st.foods.some(x => lc(x.name) === lc(name) && lc(x.portion) === lc(portion))) st.foods.push({ id: uid(), name, portion, kcal });
+      });
+      SEED.dishes.filter(d => d.since > from).forEach(d => {
+        if (st.dishes.some(x => lc(x.name) === lc(d.name))) return;
+        const ingredients = d.ingredients.map(([n, qty]) => {
+          const f = st.foods.find(x => lc(x.name) === lc(n));
+          return f ? { ref: f.id, name: f.name, unit: f.portion, kcal: f.kcal, qty } : null;
+        }).filter(Boolean);
+        st.dishes.push({ id: uid(), name: d.name, portions: d.portions, portionLabel: d.portionLabel, ingredients });
+      });
+      st.settings.seedVersion = SEED.version;
+      return true;
+    }
+
+    function defaults() {
+      return {
+        version: SCHEMA_VERSION,
+        clientId: shortId(),
+        createdAt: new Date().toISOString(),
+        settings: { name: '', weight: 60, bmr: 1800, shiftsEnabled: true, shifts: [...DEFAULT_SHIFTS], sportEnabled: false, nutritionist: '', seedVersion: 0 },
+        foods: [],
+        dishes: [],
+        days: {}
+      };
+    }
+
+    const num = (v, d = 0) => { const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : d; };
+    const optNum = v => (v === '' || v === null || v === undefined || !Number.isFinite(num(v, NaN))) ? null : num(v);
+    const str = (v, max = 300) => String(v ?? '').slice(0, max);
+
+    function cleanItem(it) {
+      if (!it || typeof it !== 'object') return null;
+      return { ref: it.ref ? str(it.ref, 60) : null, kind: it.kind === 'd' ? 'd' : it.kind === 'f' ? 'f' : 'x', name: str(it.name, 120) || 'Voce', unit: str(it.unit, 80), kcal: Math.max(0, num(it.kcal)), qty: Math.max(0, num(it.qty, 1)) };
+    }
+    const cleanItems = a => Array.isArray(a) ? a.map(cleanItem).filter(Boolean) : [];
+
+    function cleanDay(key, d) {
+      if (!d || typeof d !== 'object') return null;
+      return {
+        date: key,
+        shift: str(d.shift, 40), water: optNum(d.water), sleep: optNum(d.sleep), stress: optNum(d.stress), steps: optNum(d.steps),
+        weight: optNum(d.weight), bmr: optNum(d.bmr),
+        sport: { what: str(d.sport?.what, 80), time: str(d.sport?.time, 40), kcal: optNum(d.sport?.kcal) },
+        notes: str(d.notes, 3000),
+        meals: Array.isArray(d.meals) ? d.meals.map(m => ({
+          id: str(m.id, 60) || uid(), label: str(m.label, 40) || 'Pasto', time: str(m.time, 5), place: str(m.place, 60),
+          planned: cleanItems(m.planned), actual: Array.isArray(m.actual) ? cleanItems(m.actual) : null,
+          cond: str(m.cond, 1000), extra: m.extra === true
+        })) : []
+      };
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved || typeof saved !== 'object' || !Array.isArray(saved.foods)) return defaults();
+        return normalize(saved);
+      } catch { return defaults(); }
+    }
+
+    function normalize(saved) {
+      const base = defaults();
+      const s = saved.settings || {};
+      const days = {};
+      Object.keys(saved.days || {}).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) { const d = cleanDay(k, saved.days[k]); if (d) days[k] = d; } });
+      return {
+        version: SCHEMA_VERSION,
+        clientId: str(saved.clientId, 40) || base.clientId,
+        createdAt: str(saved.createdAt, 40) || base.createdAt,
+        settings: {
+          name: str(s.name, 80), nutritionist: str(s.nutritionist, 80),
+          weight: num(s.weight, 60) > 0 ? num(s.weight, 60) : 60,
+          bmr: num(s.bmr, 1800) > 0 ? num(s.bmr, 1800) : 1800,
+          shiftsEnabled: s.shiftsEnabled !== false,
+          shifts: Array.isArray(s.shifts) ? s.shifts.map(x => str(x, 40).trim()).filter(Boolean) : [...DEFAULT_SHIFTS],
+          sportEnabled: s.sportEnabled === true,
+          seedVersion: Math.max(0, Math.trunc(num(s.seedVersion, 0)))
+        },
+        foods: saved.foods.filter(f => f && f.name).map(f => ({ id: str(f.id, 60) || uid(), name: str(f.name, 120), portion: str(f.portion, 80), kcal: Math.max(0, num(f.kcal)) })),
+        dishes: Array.isArray(saved.dishes) ? saved.dishes.filter(d => d && d.name).map(d => ({
+          id: str(d.id, 60) || uid(), name: str(d.name, 120), portions: Math.max(1, num(d.portions, 1)), portionLabel: str(d.portionLabel, 80),
+          ingredients: Array.isArray(d.ingredients) ? d.ingredients.map(i => ({ ref: i.ref ? str(i.ref, 60) : null, name: str(i.name, 120), unit: str(i.unit, 80), kcal: Math.max(0, num(i.kcal)), qty: Math.max(0, num(i.qty, 1)) })) : []
+        })) : [],
+        days
+      };
+    }
+
+    let state = loadState();
+    const isFirstRun = !localStorage.getItem(STORAGE_KEY);
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch { toast('Spazio pieno: fai un backup e libera spazio'); }
+    }
+    if (mergeSeed(state) || isFirstRun) save();
+
+    // ---------- Utilità ----------
+    const $ = (s, r = document) => r.querySelector(s);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = n => Math.round(n).toLocaleString('it-IT');
+    const fmtQ = q => (Math.round(q * 100) / 100).toLocaleString('it-IT');
+    const pad = n => String(n).padStart(2, '0');
+    const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const dateOf = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+    const addDays = (k, n) => { const d = dateOf(k); d.setDate(d.getDate() + n); return keyOf(d); };
+    const mondayOf = k => { const d = dateOf(k); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return keyOf(d); };
+    const todayKey = () => keyOf(new Date());
+    const WD = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+    const longDate = k => { const d = dateOf(k); return `${WD[d.getDay()]} ${d.getDate()} ${d.toLocaleDateString('it-IT', { month: 'long' })} ${d.getFullYear()}`; };
+    const shortDate = k => { const d = dateOf(k); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)}`; };
+
+    let toastTimer;
+    function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200); }
+
+    // ---------- Calcoli ----------
+    const dishTotal = d => d.ingredients.reduce((s, i) => s + i.kcal * i.qty, 0);
+    const dishPortion = d => Math.round(dishTotal(d) / Math.max(1, d.portions));
+    const itemKcal = it => Math.round(it.kcal * it.qty);
+    const listKcal = l => l.reduce((s, it) => s + itemKcal(it), 0);
+    const mealPlanned = m => listKcal(m.planned);
+    const mealActual = m => listKcal(m.actual === null ? m.planned : m.actual);
+
+    function calcDay(day) {
+      const planned = day.meals.reduce((s, m) => s + mealPlanned(m), 0);
+      const intake = day.meals.reduce((s, m) => s + mealActual(m), 0);
+      const weight = day.weight ?? state.settings.weight;
+      const bmr = day.bmr ?? state.settings.bmr;
+      const stepsK = Math.round((day.steps || 0) * weight * STEP_FACTOR);
+      const sportK = Math.round(day.sport.kcal || 0);
+      const thermo = Math.round(intake * THERMO_PCT);
+      const spent = stepsK + sportK + bmr + thermo;
+      return { planned, intake, weight, bmr, stepsK, sportK, thermo, spent, balance: intake - spent };
+    }
+
+    // ---------- Giornate ----------
+    function blankDay(key) {
+      return {
+        date: key, shift: '', water: null, sleep: null, stress: null, steps: null, weight: null, bmr: null,
+        sport: { what: '', time: '', kcal: null }, notes: '',
+        meals: MEALS.map(m => ({ id: m.key, label: m.label, time: m.time, place: '', planned: [], actual: null, cond: '', extra: false }))
+      };
+    }
+    const peekDay = key => state.days[key] || blankDay(key);
+    function getDay(key) {
+      if (!state.days[key]) {
+        const d = blankDay(key);
+        d.weight = state.settings.weight; d.bmr = state.settings.bmr;
+        state.days[key] = d;
+      }
+      return state.days[key];
+    }
+    const findMeal = (day, id) => day.meals.find(m => m.id === id);
+    const dayHasData = d => !!d && (d.meals.some(m => m.planned.length || (m.actual && m.actual.length) || m.cond) || d.steps || d.water || d.sleep || d.notes || d.shift);
+    const sortMeals = day => day.meals.sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+
+    // ---------- Stato interfaccia ----------
+    const ui = { tab: 'oggi', day: todayKey(), week: mondayOf(todayKey()), regDay: todayKey(), foodSeg: 'alimenti', foodQuery: '' };
+
+    // ---------- Rendering ----------
+    function render() {
+      document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
+      const views = { oggi: viewDay, settimana: viewWeek, alimenti: viewFoods, registro: viewRegister, impostazioni: viewSettings };
+      $('#app').innerHTML = views[ui.tab]();
+    }
+
+    function itemRow(it, ctx) {
+      const unit = it.kind === 'x' ? '' : (it.kind === 'd' ? 'porzione' : it.unit);
+      return `<li class="item">
+        <div class="nm">${esc(it.name)}${unit ? `<small>${esc(unit)} · ${fmt(it.kcal)} kcal</small>` : ''}</div>
+        <input type="text" inputmode="decimal" value="${fmtQ(it.qty)}" data-ch="qty" ${ctx} aria-label="Quantità">
+        <div class="kc">${fmt(itemKcal(it))}</div>
+        <button class="icon" data-act="rmItem" ${ctx} aria-label="Rimuovi">✕</button>
+      </li>`;
+    }
+    function itemList(list, base) {
+      if (!list.length) return '<div class="empty">Nessuna voce</div>';
+      return `<ul class="items">${list.map((it, i) => itemRow(it, `${base} data-i="${i}"`)).join('')}</ul>`;
+    }
+
+    function mealHead(dayKey, m) {
+      const ctx = `data-day="${dayKey}" data-meal="${m.id}"`;
+      return `<div class="meal-title">${m.extra
+          ? `<label>Pasto extra</label><input value="${esc(m.label)}" data-ch="mealLabel" ${ctx}>`
+          : esc(m.label)}</div>
+      <div class="meal-head">
+        <div><label>Ora</label><input type="time" value="${esc(m.time)}" data-ch="mealTime" ${ctx}></div>
+        <div class="place"><label>Luogo</label><input value="${esc(m.place)}" placeholder="Casa, lavoro…" data-ch="mealPlace" ${ctx} list="places"></div>
+      </div>`;
+    }
+
+    function placesDatalist() {
+      const set = new Set(['Casa', 'Lavoro', 'Bar', 'Ristorante']);
+      Object.values(state.days).forEach(d => d.meals.forEach(m => m.place && set.add(m.place)));
+      return `<datalist id="places">${[...set].map(p => `<option value="${esc(p)}">`).join('')}</datalist>`;
+    }
+
+    function dateNav(key, act, extra = '') {
+      const isToday = key === todayKey();
+      return `<div class="datenav">
+        <button class="btn" data-act="${act}" data-n="-1">‹</button>
+        <div class="label">${esc(longDate(key))}<small>${isToday ? 'oggi' : `<a href="#" data-act="${act}" data-n="0">vai a oggi</a>`}${extra}</small></div>
+        <button class="btn" data-act="${act}" data-n="1">›</button>
+      </div>`;
+    }
+
+    function viewDay() {
+      const key = ui.day, day = peekDay(key), s = state.settings;
+      const ctx = `data-day="${key}"`;
+      const meals = [...day.meals].sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+      return `<header class="top"><div><h1>Giornata</h1><div class="sub">Registra cosa hai mangiato davvero</div></div></header>
+      ${dateNav(key, 'dayNav')}
+      <div class="card">
+        ${s.shiftsEnabled ? `<div style="margin-bottom:8px"><label>Turno</label><select data-ch="shift" ${ctx}>
+          <option value="">—</option>${[...new Set([...s.shifts, ...(day.shift ? [day.shift] : [])])].map(t => `<option ${t === day.shift ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>` : ''}
+        <div class="grid3">
+          <div><label>Acqua (l)</label><input inputmode="decimal" value="${day.water ?? ''}" data-ch="water" ${ctx}></div>
+          <div><label>Ore di sonno</label><input inputmode="decimal" value="${day.sleep ?? ''}" data-ch="sleep" ${ctx}></div>
+          <div><label>Stress 0–10</label><input inputmode="numeric" value="${day.stress ?? ''}" placeholder="facolt." data-ch="stress" ${ctx}></div>
+        </div>
+        <div class="grid2" style="margin-top:8px">
+          <div><label>Passi</label><input inputmode="numeric" value="${day.steps ?? ''}" data-ch="steps" ${ctx}></div>
+          <div><label>Peso del giorno (kg)</label><input inputmode="decimal" value="${day.weight ?? s.weight}" data-ch="dayWeight" ${ctx}></div>
+        </div>
+        ${s.sportEnabled ? `<div class="grid3" style="margin-top:8px">
+          <div><label>Sport: quale</label><input value="${esc(day.sport.what)}" data-ch="sportWhat" ${ctx}></div>
+          <div><label>Tempo</label><input value="${esc(day.sport.time)}" placeholder="es. 45 min" data-ch="sportTime" ${ctx}></div>
+          <div><label>Kcal</label><input inputmode="numeric" value="${day.sport.kcal ?? ''}" data-ch="sportKcal" ${ctx}></div>
+        </div>` : ''}
+      </div>
+      <div class="card">
+        <h2>Pasti</h2>
+        ${meals.map(m => mealDayBlock(key, m)).join('')}
+        <div class="actions"><button class="btn" data-act="addExtra" ${ctx}>+ Pasto extra</button></div>
+      </div>
+      <div class="card">
+        <h2>Note della giornata</h2>
+        <textarea data-ch="notes" ${ctx} placeholder="es. turno di notte, cambio turno…">${esc(day.notes)}</textarea>
+      </div>
+      <div class="card" id="calcCard">${calcBlock(day)}</div>
+      ${placesDatalist()}`;
+    }
+
+    function mealDayBlock(key, m) {
+      const ctx = `data-day="${key}" data-meal="${m.id}"`;
+      const differs = m.actual !== null;
+      return `<div class="meal">
+        ${mealHead(key, m)}
+        ${m.extra ? '' : `<div class="sect"><span>Previsto · <span data-calc="planned" ${ctx}>${fmt(mealPlanned(m))}</span> kcal</span><button class="btn ghost small" data-act="pick" data-list="planned" ${ctx}>+ aggiungi</button></div>
+        ${itemList(m.planned, `${ctx} data-list="planned"`)}`}
+        <div class="sect"><span>${m.extra ? 'Cosa ho mangiato' : 'Cosa ho mangiato'} · <span data-calc="actual" ${ctx}>${fmt(mealActual(m))}</span> kcal ${differs && !m.extra ? `<span class="tag warn">diverso</span>` : ''}</span>
+          ${differs ? `<button class="btn ghost small" data-act="pick" data-list="actual" ${ctx}>+ aggiungi</button>` : ''}</div>
+        ${differs ? itemList(m.actual, `${ctx} data-list="actual"`)
+          : `<div class="same"><span>= come previsto</span><button class="btn small" data-act="diverge" ${ctx}>Ho mangiato diversamente</button></div>`}
+        ${differs && !m.extra ? `<div class="actions"><button class="btn small" data-act="reset" ${ctx}>↺ Torna al previsto</button>${m.actual.length ? `<button class="btn small" data-act="skip" ${ctx}>Pasto saltato</button>` : ''}</div>` : ''}
+        ${m.extra ? `<div class="actions"><button class="btn small danger" data-act="rmMeal" ${ctx}>Elimina pasto extra</button></div>` : ''}
+        <div style="margin-top:6px"><label>Condizionamenti</label><textarea data-ch="cond" ${ctx} rows="2" placeholder="Perché è andata diversamente?">${esc(m.cond)}</textarea></div>
+      </div>`;
+    }
+
+    function calcBlock(day) {
+      const c = calcDay(day);
+      return `<h2>Bilancio energetico</h2>
+        <div class="summary">
+          <div>Calorie previste</div><div class="v">${fmt(c.planned)}</div>
+          <div class="tot">Calorie assunte</div><div class="v tot">${fmt(c.intake)}</div>
+          <div>Passi (${fmt(day.steps || 0)} × ${fmtQ(c.weight)} kg × 0,0005)</div><div class="v">${fmt(c.stepsK)}</div>
+          ${state.settings.sportEnabled || c.sportK ? `<div>Sport${day.sport.what ? ` (${esc(day.sport.what)})` : ''}</div><div class="v">${fmt(c.sportK)}</div>` : ''}
+          <div>Metabolismo basale</div><div class="v">${fmt(c.bmr)}</div>
+          <div>Termogenesi (10% assunte)</div><div class="v">${fmt(c.thermo)}</div>
+          <div class="tot">Totale calorie spese</div><div class="v tot">${fmt(c.spent)}</div>
+        </div>
+        <div class="balance ${c.balance > 0 ? 'pos' : 'neg'}">${c.balance > 0 ? '+' : ''}${fmt(c.balance)} kcal</div>
+        <div class="sub" style="text-align:center">assunte − spese</div>`;
+    }
+
+    function refreshCalc(key) {
+      const day = peekDay(key);
+      const card = $('#calcCard'); if (card) card.innerHTML = calcBlock(day);
+      document.querySelectorAll(`[data-calc][data-day="${key}"]`).forEach(el => {
+        const m = findMeal(day, el.dataset.meal); if (!m) return;
+        if (el.dataset.calc === 'planned') el.textContent = fmt(mealPlanned(m));
+        if (el.dataset.calc === 'actual') el.textContent = fmt(mealActual(m));
+        if (el.dataset.calc === 'dayPlanned') el.textContent = fmt(calcDay(day).planned);
+      });
+      document.querySelectorAll(`[data-calc="dayPlanned"][data-day="${key}"]`).forEach(el => el.textContent = fmt(calcDay(day).planned));
+      document.querySelectorAll('.item').forEach(li => {
+        const inp = li.querySelector('input[data-ch="qty"]'); if (!inp || inp.dataset.day !== key) return;
+        const it = itemAt(inp.dataset); if (it) li.querySelector('.kc').textContent = fmt(itemKcal(it));
+      });
+    }
+
+    function viewWeek() {
+      const mon = ui.week, sun = addDays(mon, 6);
+      const days = [...Array(7)].map((_, i) => addDays(mon, i));
+      return `<header class="top"><div><h1>Menù della settimana</h1><div class="sub">Da compilare a inizio settimana</div></div></header>
+      <div class="datenav">
+        <button class="btn" data-act="weekNav" data-n="-1">‹</button>
+        <div class="label">${shortDate(mon)} – ${shortDate(sun)}<small>${mon === mondayOf(todayKey()) ? 'questa settimana' : '<a href="#" data-act="weekNav" data-n="0">vai a questa settimana</a>'}</small></div>
+        <button class="btn" data-act="weekNav" data-n="1">›</button>
+      </div>
+      <div class="actions no-print" style="margin-bottom:12px">
+        <button class="btn" data-act="copyPrevWeek">Copia la settimana precedente</button>
+      </div>
+      ${days.map(k => {
+        const d = peekDay(k);
+        const meals = [...d.meals].filter(m => !m.extra).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+        const open = k === todayKey() || (!days.includes(todayKey()) && k === mon);
+        return `<details class="card week-day" ${open ? 'open' : ''}>
+          <summary><span>${esc(longDate(k).replace(/ \d{4}$/, ''))}</span><span class="sub"><span data-calc="dayPlanned" data-day="${k}">${fmt(calcDay(d).planned)}</span> kcal ▾</span></summary>
+          ${meals.map(m => {
+            const ctx = `data-day="${k}" data-meal="${m.id}"`;
+            return `<div class="meal">${mealHead(k, m)}
+              <div class="sect"><span>Cosa mangerò · <span data-calc="planned" ${ctx}>${fmt(mealPlanned(m))}</span> kcal</span><button class="btn ghost small" data-act="pick" data-list="planned" ${ctx}>+ aggiungi</button></div>
+              ${itemList(m.planned, `${ctx} data-list="planned"`)}</div>`;
+          }).join('')}
+          <div class="actions"><button class="btn small" data-act="copyDayTo" data-day="${k}">Copia questo giorno su…</button>
+          <button class="btn small" data-act="openDay" data-day="${k}">Apri giornata</button></div>
+        </details>`;
+      }).join('')}
+      ${placesDatalist()}`;
+    }
+
+    function viewFoods() {
+      const q = ui.foodQuery.trim().toLowerCase();
+      const seg = ui.foodSeg;
+      const match = n => !q || n.toLowerCase().includes(q);
+      const foods = state.foods.filter(f => match(f.name)).sort((a, b) => a.name.localeCompare(b.name, 'it'));
+      const dishes = state.dishes.filter(d => match(d.name)).sort((a, b) => a.name.localeCompare(b.name, 'it'));
+      return `<header class="top"><div><h1>Alimenti e piatti</h1><div class="sub">${state.foods.length} alimenti · ${state.dishes.length} piatti</div></div></header>
+      <div class="seg"><button class="${seg === 'alimenti' ? 'on' : ''}" data-act="foodSeg" data-seg="alimenti">Alimenti</button><button class="${seg === 'piatti' ? 'on' : ''}" data-act="foodSeg" data-seg="piatti">Piatti</button></div>
+      <div class="row" style="margin-bottom:10px"><input type="search" placeholder="Cerca…" value="${esc(ui.foodQuery)}" data-ch="foodQuery"></div>
+      ${seg === 'alimenti' ? `
+        <div class="actions" style="margin-bottom:10px"><button class="btn primary" data-act="newFood">+ Nuovo alimento</button><button class="btn" data-act="bulkFoods">Inserimento multiplo</button></div>
+        <div class="card" id="foodList">${foods.length ? foods.map(f => `<div class="list-item">
+          <div class="grow">${esc(f.name)}<small>${esc(f.portion || 'porzione')}</small></div><div class="k">${fmt(f.kcal)} kcal</div>
+          <button class="icon" data-act="editFood" data-id="${f.id}" aria-label="Modifica">✎</button></div>`).join('') : '<div class="empty">Nessun alimento</div>'}</div>`
+      : `
+        <div class="actions" style="margin-bottom:10px"><button class="btn primary" data-act="newDish">+ Nuovo piatto</button></div>
+        <div class="card" id="foodList">${dishes.length ? dishes.map(d => `<div class="list-item">
+          <div class="grow">${esc(d.name)}<small>${d.portions} porzioni${d.portionLabel ? ` · porzione: ${esc(d.portionLabel)}` : ''} · ricetta ${fmt(dishTotal(d))} kcal</small></div>
+          <div class="k">${fmt(dishPortion(d))} kcal</div>
+          <button class="icon" data-act="editDish" data-id="${d.id}" aria-label="Modifica">✎</button></div>`).join('') : '<div class="empty">Nessun piatto</div>'}</div>`}`;
+    }
+
+    function regItems(list) {
+      if (!list.length) return '<span class="eq">—</span>';
+      return `<div class="reg-items">${list.map(it => `<div>${it.qty !== 1 ? `${fmtQ(it.qty)} × ` : ''}${esc(it.name)} <span class="k">${fmt(itemKcal(it))}</span></div>`).join('')}</div>`;
+    }
+
+    function paperDay(key) {
+      const day = peekDay(key), c = calcDay(day);
+      const meals = [...day.meals].sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+      const s = state.settings;
+      return `<div class="paper">
+        <div class="paper-head">
+          <div><div class="title">REGISTRO DI NUTRIZIONE COMPORTAMENTALE</div>
+            <div class="sub">${esc(s.name || 'Cliente')} · ID ${esc(state.clientId)}${day.shift ? ` · Turno: <b>${esc(day.shift)}</b>` : ''}</div></div>
+          <div class="date">DATA: ${shortDate(key)}</div>
+        </div>
+        <div class="paper-scroll"><table class="reg">
+          <thead><tr><th style="width:52px">Ora</th><th style="width:70px">Luogo</th><th>Cosa mangerò</th><th style="width:56px">Calorie</th><th>Cosa ho mangiato</th><th style="width:56px">Calorie</th><th>Condizionamenti</th></tr></thead>
+          <tbody>
+          ${meals.map(m => {
+            const same = m.actual === null;
+            const diff = mealActual(m) - mealPlanned(m);
+            return `<tr>
+              <td>${esc(m.time)}</td><td>${esc(m.place)}</td>
+              <td>${m.extra ? '<span class="eq">(extra)</span>' : `<div><b>${esc(m.label)}</b></div>${regItems(m.planned)}`}</td>
+              <td class="num">${m.extra || !m.planned.length ? '' : fmt(mealPlanned(m))}</td>
+              <td>${same ? (m.planned.length ? '<span class="eq">=</span>' : '') : `${m.extra ? `<div><b>${esc(m.label)}</b></div>` : ''}${m.actual.length ? regItems(m.actual) : `<span class="eq">${m.extra ? '—' : 'saltato'}</span>`}`}</td>
+              <td class="num">${same ? '' : `${fmt(mealActual(m))}${!m.extra && diff ? `<div class="eq">${diff > 0 ? '+' : ''}${fmt(diff)}</div>` : ''}`}</td>
+              <td>${esc(m.cond)}</td></tr>`;
+          }).join('')}
+          <tr class="totrow"><td colspan="3">Totale calorie previste</td><td class="num">${fmt(c.planned)}</td><td>Totale calorie assunte</td><td class="num">${fmt(c.intake)}</td><td></td></tr>
+          </tbody></table></div>
+        <div class="paper-bottom">
+          <table class="mini">
+            <tr><td>Litri acqua assunta</td><td class="num">${day.water ?? ''}</td></tr>
+            <tr><td>Ore sonno dormite</td><td class="num">${day.sleep ?? ''}</td></tr>
+            <tr><td>Stress percepito (0–10)</td><td class="num">${day.stress ?? ''}</td></tr>
+          </table>
+          <table class="mini">
+            <tr><td>Passi: ${fmt(day.steps || 0)}</td><td class="num">${fmt(c.stepsK)}</td></tr>
+            <tr><td>Sport${day.sport.what ? `: ${esc(day.sport.what)}` : ''}${day.sport.time ? ` · ${esc(day.sport.time)}` : ''}</td><td class="num">${c.sportK ? fmt(c.sportK) : ''}</td></tr>
+            <tr><td>Metabolismo basale</td><td class="num">${fmt(c.bmr)}</td></tr>
+            <tr><td>Termogenesi (10%)</td><td class="num">${fmt(c.thermo)}</td></tr>
+            <tr class="hl"><td>Totale calorie spese</td><td class="num">${fmt(c.spent)}</td></tr>
+            <tr class="hl"><td>Bilancio energetico (assunte − spese)</td><td class="num">${c.balance > 0 ? '+' : ''}${fmt(c.balance)}</td></tr>
+          </table>
+        </div>
+        ${day.notes ? `<div class="paper-notes">${esc(day.notes)}</div>` : ''}
+      </div>`;
+    }
+
+    function viewRegister() {
+      const key = ui.regDay;
+      const filled = Object.keys(state.days).filter(k => dayHasData(state.days[k])).sort();
+      return `<header class="top"><div><h1>Registro</h1><div class="sub">Da mostrare alla nutrizionista</div></div>
+        <button class="btn no-print" data-act="printMenu">🖨 Stampa</button></header>
+      <div class="datenav">
+        <button class="btn" data-act="regNav" data-n="-1" ${filled.some(k => k < key) ? '' : 'disabled'}>‹</button>
+        <div class="label">${esc(longDate(key))}<small>${filled.length} giorni compilati${key !== todayKey() ? ' · <a href="#" data-act="regNav" data-n="0">oggi</a>' : ''}</small></div>
+        <button class="btn" data-act="regNav" data-n="1" ${filled.some(k => k > key) ? '' : 'disabled'}>›</button>
+      </div>
+      <div id="paperArea">${paperDay(key)}</div>`;
+    }
+
+    function viewSettings() {
+      const s = state.settings;
+      return `<header class="top"><div><h1>Impostazioni</h1></div></header>
+      <div class="card">
+        <h2>Profilo</h2>
+        <div class="grid2">
+          <div><label>Nome</label><input value="${esc(s.name)}" data-ch="setName"></div>
+          <div><label>ID cliente</label><input value="${esc(state.clientId)}" data-ch="setClientId"></div>
+          <div><label>Peso (kg)</label><input inputmode="decimal" value="${s.weight}" data-ch="setWeight"></div>
+          <div><label>Metabolismo basale (kcal)</label><input inputmode="numeric" value="${s.bmr}" data-ch="setBmr"></div>
+        </div>
+        <div class="hint">Peso e metabolismo vengono copiati in ogni nuova giornata: se cambiano, le giornate passate restano com'erano.</div>
+      </div>
+      <div class="card">
+        <div class="switch"><div><b>Lavoro a turni</b><div class="sub">Mostra il campo turno nella giornata</div></div><input type="checkbox" ${s.shiftsEnabled ? 'checked' : ''} data-ch="setShiftsEnabled"></div>
+        ${s.shiftsEnabled ? `<div class="chips" style="margin:6px 0 8px">${s.shifts.map((t, i) => `<span class="chip">${esc(t)}<button data-act="rmShift" data-i="${i}" aria-label="Rimuovi">✕</button></span>`).join('')}</div>
+          <div class="row"><input id="newShift" placeholder="Nuovo turno"><button class="btn" style="flex:none" data-act="addShift">Aggiungi</button></div>` : ''}
+      </div>
+      <div class="card">
+        <div class="switch"><div><b>Sport</b><div class="sub">Quale, tempo e kcal inseriti a mano, contano come calorie spese</div></div><input type="checkbox" ${s.sportEnabled ? 'checked' : ''} data-ch="setSportEnabled"></div>
+      </div>
+      <div class="card">
+        <h2>Dati e backup</h2>
+        <div class="hint">I dati sono solo su questo telefono. Safari può cancellarli se l'app non viene aperta per settimane: fai un backup ogni tanto (va in File o iCloud Drive).</div>
+        <div class="actions">
+          <button class="btn primary" data-act="backup">⬇ Backup completo (JSON)</button>
+          <button class="btn" data-act="restore">⬆ Ripristina da backup</button>
+          <button class="btn" data-act="exportRegister">⬇ Esporta registro per la nutrizionista</button>
+        </div>
+        <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+      </div>
+      <div class="card">
+        <h2>Zona pericolosa</h2>
+        <button class="btn danger" data-act="wipe">Cancella tutti i dati</button>
+      </div>
+      <div class="sub" style="text-align:center;margin-top:8px">Registro nutrizionale v${APP_VERSION}${PRELOAD ? '' : ' (vuota)'} · dati v${SCHEMA_VERSION}${PRELOAD ? ` · alimenti precaricati v${SEED.version}` : ''}<br>${'serviceWorker' in navigator && window.isSecureContext ? (navigator.serviceWorker.controller ? 'Offline: attivo' : 'Offline: in preparazione, riapri l\'app') : 'Offline: non disponibile (serve HTTPS)'}</div>`;
+    }
+
+    // ---------- Modali ----------
+    const modals = [];
+    function openModal(title, bodyFn, opts = {}) { modals.push({ title, bodyFn, opts }); drawModal(); }
+    function closeModal() { modals.pop(); drawModal(); }
+    function drawModal() {
+      const root = $('#modalRoot');
+      const top = modals[modals.length - 1];
+      if (!top) { root.innerHTML = ''; document.body.style.overflow = ''; return; }
+      document.body.style.overflow = 'hidden';
+      root.innerHTML = `<div class="modal-bg" data-act="modalBg"><div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head"><h2>${esc(top.title)}</h2><button class="btn ghost" data-act="closeModal">Chiudi</button></div>
+        <div id="modalBody">${top.bodyFn()}</div></div></div>`;
+      if (top.opts.onMount) top.opts.onMount();
+    }
+    const redrawModalBody = () => { const top = modals[modals.length - 1]; if (top) { $('#modalBody').innerHTML = top.bodyFn(); if (top.opts.onMount) top.opts.onMount(); } };
+
+    // Picker: scegli alimento o piatto da aggiungere
+    function openPicker(onPick, { excludeDish = null, title = 'Aggiungi voce' } = {}) {
+      const p = { q: '', qty: '1' };
+      const body = () => {
+        const q = p.q.trim().toLowerCase();
+        const dishes = state.dishes.filter(d => d.id !== excludeDish && (!q || d.name.toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name, 'it'));
+        const foods = state.foods.filter(f => !q || f.name.toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'it'));
+        return `<div class="grid2" style="grid-template-columns:1fr 90px;margin-bottom:8px">
+            <div><label>Cerca</label><input type="search" id="pkQ" value="${esc(p.q)}" placeholder="es. carbonara"></div>
+            <div><label>Quantità</label><input id="pkQty" inputmode="decimal" value="${esc(p.qty)}"></div></div>
+          <div class="hint">La quantità moltiplica la porzione di riferimento (es. 0,5 = mezza porzione).</div>
+          <div class="actions" style="margin-bottom:8px">
+            <button class="btn small" data-act="pkNewFood">+ Nuovo alimento</button>
+            <button class="btn small" data-act="pkNewDish">+ Nuovo piatto</button>
+            <button class="btn small" data-act="pkFree">Voce libera</button></div>
+          ${dishes.length ? `<div class="sect">Piatti</div>${dishes.map(d => `<div class="pick" data-act="pkDish" data-id="${d.id}"><div>${esc(d.name)}<small>porzione${d.portionLabel ? `: ${esc(d.portionLabel)}` : ''}</small></div><b>${fmt(dishPortion(d))}</b></div>`).join('')}` : ''}
+          ${foods.length ? `<div class="sect">Alimenti</div>${foods.map(f => `<div class="pick" data-act="pkFood" data-id="${f.id}"><div>${esc(f.name)}<small>${esc(f.portion)}</small></div><b>${fmt(f.kcal)}</b></div>`).join('')}` : ''}
+          ${!dishes.length && !foods.length ? '<div class="empty">Nessun risultato: crea un nuovo alimento o piatto.</div>' : ''}`;
+      };
+      const pickerCtx = { p, onPick, excludeDish };
+      openModal(title, body, { picker: pickerCtx, onMount: () => {
+        const qi = $('#pkQ');
+        qi.addEventListener('input', e => { p.q = e.target.value; const pos = e.target.selectionStart; redrawModalBody(); const n = $('#pkQ'); n.focus(); n.setSelectionRange(pos, pos); });
+        $('#pkQty').addEventListener('input', e => { p.qty = e.target.value; });
+      } });
+    }
+    const pickerQty = ctx => { const q = num(ctx.p.qty, 1); return q > 0 ? q : 1; };
+    const foodItem = (f, qty) => ({ ref: f.id, kind: 'f', name: f.name, unit: f.portion, kcal: f.kcal, qty });
+    const dishItem = (d, qty) => ({ ref: d.id, kind: 'd', name: d.name, unit: d.portionLabel, kcal: dishPortion(d), qty });
+
+    function openFoodForm(food, onSaved) {
+      const f = food ? { ...food } : { id: uid(), name: '', portion: '100 g', kcal: '' };
+      openModal(food ? 'Modifica alimento' : 'Nuovo alimento', () => `
+        <div style="margin-bottom:8px"><label>Nome</label><input id="ffName" value="${esc(f.name)}" placeholder="es. Stracchino light"></div>
+        <div class="grid2"><div><label>Porzione di riferimento</label><input id="ffPortion" value="${esc(f.portion)}" placeholder="100 g, 1 tazza, 1 fetta"></div>
+        <div><label>Kcal per porzione</label><input id="ffKcal" inputmode="decimal" value="${esc(f.kcal)}"></div></div>
+        <div class="actions" style="margin-top:12px"><button class="btn primary" data-act="ffSave">Salva</button>
+        ${food ? '<button class="btn danger" data-act="ffDelete">Elimina</button>' : ''}</div>`,
+        { food: { f, isNew: !food, onSaved }, onMount: () => !food && $('#ffName').focus() });
+    }
+
+    function openDishForm(dish, onSaved) {
+      const d = dish ? JSON.parse(JSON.stringify(dish)) : { id: uid(), name: '', portions: 1, portionLabel: '1 porzione', ingredients: [] };
+      const ctx = { d, isNew: !dish, onSaved };
+      openModal(dish ? 'Modifica piatto' : 'Nuovo piatto', () => `
+        <div style="margin-bottom:8px"><label>Nome del piatto</label><input id="dfName" value="${esc(d.name)}" placeholder="es. Carbonara"></div>
+        <div class="grid2"><div><label>Numero di porzioni</label><input id="dfPortions" inputmode="numeric" value="${d.portions}"></div>
+        <div><label>Una porzione è…</label><input id="dfLabel" value="${esc(d.portionLabel)}" placeholder="70 g di pasta"></div></div>
+        <div class="sect" style="margin-top:12px"><span>Ingredienti della ricetta intera</span></div>
+        <div class="hint">Quantità = quante volte la porzione dell'ingrediente (es. pasta 70 g × 4).</div>
+        <div id="dfIngs">${d.ingredients.map((i, n) => `<div class="ing">
+          <div>${i.ref ? esc(i.name) + `<small class="sub" style="display:block">${esc(i.unit)} · ${fmt(i.kcal)}</small>` : `<input value="${esc(i.name)}" data-ing="name" data-n="${n}" placeholder="Ingrediente">`}</div>
+          <input inputmode="decimal" value="${fmtQ(i.qty)}" data-ing="qty" data-n="${n}" aria-label="Quantità">
+          ${i.ref ? `<div class="kc" style="text-align:right;font-weight:600" data-ingk="${n}">${fmt(i.kcal * i.qty)}</div>` : `<input inputmode="decimal" value="${i.kcal || ''}" data-ing="kcal" data-n="${n}" placeholder="kcal">`}
+          <button class="icon" data-act="dfRmIng" data-n="${n}">✕</button></div>`).join('') || '<div class="empty">Nessun ingrediente</div>'}</div>
+        <div class="actions"><button class="btn small" data-act="dfAddDb">+ Dal database</button><button class="btn small" data-act="dfAddFree">+ Ingrediente a mano</button></div>
+        <div class="card" style="margin-top:12px" id="dfTot"></div>
+        <div class="actions"><button class="btn primary" data-act="dfSave">Salva piatto</button>${dish ? '<button class="btn danger" data-act="dfDelete">Elimina</button>' : ''}</div>`,
+        { dish: ctx, onMount: () => { updateDishTotal(ctx); } });
+    }
+    function readDishInputs(ctx) {
+      const d = ctx.d;
+      if (!$('#dfName')) return;
+      d.name = $('#dfName').value.trim(); d.portions = Math.max(1, Math.round(num($('#dfPortions').value, 1))); d.portionLabel = $('#dfLabel').value.trim();
+      document.querySelectorAll('[data-ing]').forEach(el => {
+        const i = d.ingredients[+el.dataset.n]; if (!i) return;
+        if (el.dataset.ing === 'name') i.name = el.value;
+        if (el.dataset.ing === 'qty') i.qty = Math.max(0, num(el.value, 1));
+        if (el.dataset.ing === 'kcal') i.kcal = Math.max(0, num(el.value, 0));
+      });
+    }
+    function updateDishTotal(ctx) {
+      readDishInputs(ctx);
+      ctx.d.ingredients.forEach((i, n) => { const el = document.querySelector(`[data-ingk="${n}"]`); if (el) el.textContent = fmt(i.kcal * i.qty); });
+      const box = $('#dfTot'); if (!box) return;
+      box.innerHTML = `<div class="summary"><div>Totale ricetta</div><div class="v">${fmt(dishTotal(ctx.d))} kcal</div>
+        <div class="tot">Per porzione (÷ ${ctx.d.portions})</div><div class="v tot">${fmt(dishPortion(ctx.d))} kcal</div></div>`;
+    }
+
+    // ---------- Azioni ----------
+    function itemAt(ds) {
+      const day = state.days[ds.day]; if (!day) return null;
+      const m = findMeal(day, ds.meal); if (!m) return null;
+      const list = ds.list === 'actual' ? m.actual : m.planned;
+      return list ? list[+ds.i] : null;
+    }
+
+    function addToMeal(target, item) {
+      const day = getDay(target.day); const m = findMeal(day, target.meal); if (!m) return;
+      if (target.list === 'actual') { if (m.actual === null) m.actual = JSON.parse(JSON.stringify(m.planned)); m.actual.push(item); }
+      else m.planned.push(item);
+      save();
+    }
+
+    function downloadFile(filename, mime, text) {
+      const url = URL.createObjectURL(new Blob([text], { type: mime }));
+      const link = document.createElement('a');
+      link.href = url; link.download = filename;
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+    const fileStamp = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`; };
+
+    function registerExport() {
+      const days = Object.keys(state.days).filter(k => dayHasData(state.days[k])).sort().map(k => {
+        const d = state.days[k], c = calcDay(d);
+        return {
+          data: k, turno: d.shift || null, acqua_litri: d.water, ore_sonno: d.sleep, stress: d.stress, passi: d.steps,
+          sport: d.sport.what || d.sport.kcal ? { quale: d.sport.what, tempo: d.sport.time, kcal: d.sport.kcal } : null,
+          pasti: [...d.meals].sort((a, b) => (a.time || '99').localeCompare(b.time || '99')).map(m => ({
+            pasto: m.label, extra: m.extra, ora: m.time, luogo: m.place,
+            previsto: m.planned.map(i => ({ voce: i.name, quantita: i.qty, kcal: itemKcal(i) })), kcal_previste: mealPlanned(m),
+            come_previsto: m.actual === null,
+            mangiato: (m.actual ?? m.planned).map(i => ({ voce: i.name, quantita: i.qty, kcal: itemKcal(i) })), kcal_assunte: mealActual(m),
+            condizionamenti: m.cond
+          })),
+          note: d.notes,
+          calcoli: { kcal_previste: c.planned, kcal_assunte: c.intake, peso: c.weight, kcal_passi: c.stepsK, kcal_sport: c.sportK, metabolismo_basale: c.bmr, termogenesi: c.thermo, kcal_spese: c.spent, bilancio: c.balance }
+        };
+      });
+      return { tipo: 'registro-nutrizionale', app: APP_VERSION, schema: SCHEMA_VERSION, cliente_id: state.clientId, nome: state.settings.name, esportato_il: new Date().toISOString(), giorni: days };
+    }
+
+    function copyDay(fromKey, toKey) {
+      const src = state.days[fromKey]; if (!src) return false;
+      const dst = getDay(toKey);
+      dst.meals = src.meals.filter(m => !m.extra).map(m => ({ id: uid(), label: m.label, time: m.time, place: m.place, planned: JSON.parse(JSON.stringify(m.planned)), actual: null, cond: '', extra: false }))
+        .concat(dst.meals.filter(m => m.extra));
+      return true;
+    }
+
+    document.addEventListener('click', e => {
+      const t = e.target.closest('[data-act], [data-tab]');
+      if (!t) return;
+      if (t.dataset.tab) { ui.tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
+      const a = t.dataset.act, ds = t.dataset;
+      if (t.tagName === 'A') e.preventDefault();
+      const top = modals[modals.length - 1];
+      switch (a) {
+        case 'modalBg': if (e.target === t) closeModal(); break;
+        case 'closeModal': closeModal(); break;
+        case 'dayNav': ui.day = +ds.n === 0 ? todayKey() : addDays(ui.day, +ds.n); render(); break;
+        case 'weekNav': ui.week = +ds.n === 0 ? mondayOf(todayKey()) : addDays(ui.week, 7 * +ds.n); render(); break;
+        case 'regNav': {
+          const filled = Object.keys(state.days).filter(k => dayHasData(state.days[k])).sort();
+          if (+ds.n === 0) ui.regDay = todayKey();
+          else if (+ds.n < 0) ui.regDay = filled.filter(k => k < ui.regDay).pop() || ui.regDay;
+          else ui.regDay = filled.find(k => k > ui.regDay) || ui.regDay;
+          render(); break;
+        }
+        case 'openDay': ui.day = ds.day; ui.tab = 'oggi'; render(); window.scrollTo(0, 0); break;
+        case 'pick': {
+          const target = { day: ds.day, meal: ds.meal, list: ds.list };
+          openPicker(item => { addToMeal(target, item); render(); });
+          break;
+        }
+        case 'pkFood': { const f = state.foods.find(x => x.id === ds.id); const ctx = top.opts.picker; closeModal(); ctx.onPick(foodItem(f, pickerQty(ctx))); break; }
+        case 'pkDish': { const d = state.dishes.find(x => x.id === ds.id); const ctx = top.opts.picker; closeModal(); ctx.onPick(dishItem(d, pickerQty(ctx))); break; }
+        case 'pkNewFood': { const ctx = top.opts.picker; openFoodForm(null, f => { closeModal(); closeModal(); ctx.onPick(foodItem(f, pickerQty(ctx))); }); break; }
+        case 'pkNewDish': { const ctx = top.opts.picker; openDishForm(null, d => { closeModal(); closeModal(); ctx.onPick(dishItem(d, pickerQty(ctx))); }); break; }
+        case 'pkFree': {
+          const ctx = top.opts.picker;
+          openModal('Voce libera', () => `<div style="margin-bottom:8px"><label>Descrizione</label><input id="frName" placeholder="es. caffè macchiato"></div>
+            <div><label>Kcal</label><input id="frKcal" inputmode="decimal"></div>
+            <div class="actions" style="margin-top:12px"><button class="btn primary" data-act="frSave">Aggiungi</button></div>`, { free: ctx, onMount: () => $('#frName').focus() });
+          break;
+        }
+        case 'frSave': {
+          const ctx = top.opts.free; const name = $('#frName').value.trim(); if (!name) return toast('Scrivi una descrizione');
+          const item = { ref: null, kind: 'x', name, unit: '', kcal: Math.max(0, num($('#frKcal').value)), qty: 1 };
+          closeModal(); closeModal(); ctx.onPick(item); break;
+        }
+        case 'rmItem': {
+          const day = state.days[ds.day]; const m = day && findMeal(day, ds.meal); if (!m) break;
+          (ds.list === 'actual' ? m.actual : m.planned).splice(+ds.i, 1); save(); render(); break;
+        }
+        case 'diverge': { const m = findMeal(getDay(ds.day), ds.meal); m.actual = JSON.parse(JSON.stringify(m.planned)); save(); render(); break; }
+        case 'reset': { const m = findMeal(getDay(ds.day), ds.meal); m.actual = null; save(); render(); break; }
+        case 'skip': { const m = findMeal(getDay(ds.day), ds.meal); m.actual = []; save(); render(); break; }
+        case 'addExtra': {
+          const day = getDay(ds.day); const now = new Date();
+          day.meals.push({ id: uid(), label: 'Extra', time: `${pad(now.getHours())}:${pad(now.getMinutes())}`, place: '', planned: [], actual: [], cond: '', extra: true });
+          save(); render(); break;
+        }
+        case 'rmMeal': {
+          if (!confirm('Eliminare questo pasto extra?')) break;
+          const day = getDay(ds.day); day.meals = day.meals.filter(m => m.id !== ds.meal); save(); render(); break;
+        }
+        case 'copyPrevWeek': {
+          let n = 0;
+          for (let i = 0; i < 7; i++) { const from = addDays(addDays(ui.week, -7), i); if (state.days[from]) { copyDay(from, addDays(ui.week, i)) && n++; } }
+          if (!n) { toast('La settimana precedente è vuota'); break; }
+          save(); render(); toast(`Copiati ${n} giorni`); break;
+        }
+        case 'copyDayTo': {
+          const from = ds.day;
+          if (!state.days[from]) { toast('Questo giorno è vuoto'); break; }
+          openModal('Copia il menù di ' + longDate(from).replace(/ \d{4}$/, ''), () => {
+            const days = [...Array(7)].map((_, i) => addDays(ui.week, i)).filter(k => k !== from);
+            return `<div class="hint">Il menù previsto dei giorni scelti verrà sostituito.</div>
+              ${days.map(k => `<div class="switch"><span>${esc(longDate(k).replace(/ \d{4}$/, ''))}</span><input type="checkbox" class="cpTo" value="${k}"></div>`).join('')}
+              <div class="actions" style="margin-top:10px"><button class="btn primary" data-act="cpDo" data-from="${from}">Copia</button></div>`;
+          });
+          break;
+        }
+        case 'cpDo': {
+          const sel = [...document.querySelectorAll('.cpTo:checked')].map(x => x.value);
+          sel.forEach(k => copyDay(ds.from, k)); save(); closeModal(); render(); toast(`Copiato su ${sel.length} giorni`); break;
+        }
+        case 'foodSeg': ui.foodSeg = ds.seg; render(); break;
+        case 'newFood': openFoodForm(null, () => { closeModal(); render(); }); break;
+        case 'editFood': openFoodForm(state.foods.find(f => f.id === ds.id), () => { closeModal(); render(); }); break;
+        case 'ffSave': {
+          const ctx = top.opts.food, f = ctx.f;
+          f.name = $('#ffName').value.trim(); f.portion = $('#ffPortion').value.trim(); f.kcal = Math.max(0, num($('#ffKcal').value, NaN));
+          if (!f.name) return toast('Manca il nome');
+          if (!Number.isFinite(f.kcal)) return toast('Kcal non valide');
+          const i = state.foods.findIndex(x => x.id === f.id);
+          if (i >= 0) state.foods[i] = f; else state.foods.push(f);
+          save(); toast('Alimento salvato'); ctx.onSaved(f); break;
+        }
+        case 'ffDelete': {
+          if (!confirm('Eliminare l\'alimento? I pasti già registrati non cambiano.')) break;
+          state.foods = state.foods.filter(x => x.id !== top.opts.food.f.id); save(); closeModal(); render(); break;
+        }
+        case 'newDish': openDishForm(null, () => { closeModal(); render(); }); break;
+        case 'editDish': openDishForm(state.dishes.find(d => d.id === ds.id), () => { closeModal(); render(); }); break;
+        case 'dfAddDb': {
+          const ctx = top.opts.dish; readDishInputs(ctx);
+          openPicker(item => {
+            ctx.d.ingredients.push({ ref: item.ref || null, name: item.name, unit: item.kind === 'd' ? (item.unit || 'porzione') : item.unit, kcal: item.kcal, qty: item.qty });
+            redrawModalBody();
+          }, { excludeDish: ctx.d.id, title: 'Aggiungi ingrediente' });
+          break;
+        }
+        case 'dfAddFree': { const ctx = top.opts.dish; readDishInputs(ctx); ctx.d.ingredients.push({ ref: null, name: '', unit: '', kcal: 0, qty: 1 }); redrawModalBody(); const ins = document.querySelectorAll('[data-ing="name"]'); ins[ins.length - 1]?.focus(); break; }
+        case 'dfRmIng': { const ctx = top.opts.dish; readDishInputs(ctx); ctx.d.ingredients.splice(+ds.n, 1); redrawModalBody(); break; }
+        case 'dfSave': {
+          const ctx = top.opts.dish; readDishInputs(ctx);
+          const d = ctx.d;
+          d.ingredients = d.ingredients.filter(i => i.name.trim() || i.kcal);
+          if (!d.name) return toast('Manca il nome del piatto');
+          if (!d.ingredients.length) return toast('Aggiungi almeno un ingrediente');
+          const i = state.dishes.findIndex(x => x.id === d.id);
+          if (i >= 0) state.dishes[i] = d; else state.dishes.push(d);
+          save(); toast(`${d.name}: ${fmt(dishPortion(d))} kcal a porzione`); ctx.onSaved(d); break;
+        }
+        case 'dfDelete': {
+          if (!confirm('Eliminare il piatto? I pasti già registrati non cambiano.')) break;
+          state.dishes = state.dishes.filter(x => x.id !== top.opts.dish.d.id); save(); closeModal(); render(); break;
+        }
+        case 'bulkFoods': {
+          openModal('Inserimento multiplo', () => `<div class="hint">Una riga per alimento: <b>nome ; porzione ; kcal</b><br>es. <code>Cappuccino; 1 tazza; 80</code><br>Se la porzione manca si usa "1 porzione".</div>
+            <textarea id="bulkText" rows="10" placeholder="Stracchino light; 100 g; 171&#10;Cappuccino; 1 tazza; 80"></textarea>
+            <div class="actions" style="margin-top:10px"><button class="btn primary" data-act="bulkSave">Importa</button></div>`);
+          break;
+        }
+        case 'bulkSave': {
+          const lines = $('#bulkText').value.split('\n').map(l => l.trim()).filter(Boolean);
+          let ok = 0; const bad = [];
+          lines.forEach(l => {
+            const parts = l.split(/[;\t|]/).map(x => x.trim());
+            const kcal = num(parts[parts.length - 1], NaN);
+            if (parts.length < 2 || !parts[0] || !Number.isFinite(kcal)) { bad.push(l); return; }
+            const portion = parts.length >= 3 ? parts.slice(1, -1).join(' ') : '1 porzione';
+            const ex = state.foods.find(f => f.name.toLowerCase() === parts[0].toLowerCase() && f.portion.toLowerCase() === portion.toLowerCase());
+            if (ex) ex.kcal = kcal; else state.foods.push({ id: uid(), name: parts[0], portion, kcal });
+            ok++;
+          });
+          save(); closeModal(); render();
+          toast(bad.length ? `Importati ${ok}, ${bad.length} righe non lette` : `Importati ${ok} alimenti`);
+          break;
+        }
+        case 'addShift': {
+          const v = $('#newShift').value.trim(); if (!v) break;
+          if (!state.settings.shifts.includes(v)) state.settings.shifts.push(v);
+          save(); render(); break;
+        }
+        case 'rmShift': state.settings.shifts.splice(+ds.i, 1); save(); render(); break;
+        case 'backup': downloadFile(`registro-backup_${state.clientId}_${fileStamp()}.json`, 'application/json', JSON.stringify({ ...state, app: APP_VERSION }, null, 2)); break;
+        case 'exportRegister': downloadFile(`registro_${state.clientId}_${fileStamp()}.json`, 'application/json', JSON.stringify(registerExport(), null, 2)); break;
+        case 'restore': $('#restoreFile').click(); break;
+        case 'wipe': {
+          if (!confirm('Cancellare TUTTI i dati? Fai prima un backup.')) break;
+          if (!confirm('Sicuro? Non si può annullare.')) break;
+          localStorage.removeItem(STORAGE_KEY); state = defaults(); mergeSeed(state); save(); render(); toast('Dati cancellati'); break;
+        }
+        case 'printMenu': {
+          openModal('Stampa o salva PDF', () => `<div class="actions" style="flex-direction:column">
+            <button class="btn block" data-act="printDo" data-what="day">Questo giorno</button>
+            <button class="btn block" data-act="printDo" data-what="week">La settimana di questo giorno</button>
+            <button class="btn block" data-act="printDo" data-what="all">Tutti i giorni compilati</button></div>
+            <div class="hint">Su iPhone: nella finestra di stampa, allarga l'anteprima con due dita per avere il PDF da condividere.</div>`);
+          break;
+        }
+        case 'printDo': {
+          closeModal();
+          let keys = [ui.regDay];
+          const filled = Object.keys(state.days).filter(k => dayHasData(state.days[k])).sort();
+          if (ds.what === 'week') { const mon = mondayOf(ui.regDay); keys = [...Array(7)].map((_, i) => addDays(mon, i)).filter(k => filled.includes(k)); }
+          if (ds.what === 'all') keys = filled;
+          if (!keys.length) { toast('Nessun giorno compilato'); break; }
+          $('#paperArea').innerHTML = keys.map(paperDay).join('');
+          setTimeout(() => window.print(), 50);
+          break;
+        }
+      }
+    });
+
+    function onField(e) {
+      const el = e.target, ch = el.dataset.ch; if (!ch) return;
+      const ds = el.dataset, v = el.value;
+      const s = state.settings;
+      if (ch === 'foodQuery') { ui.foodQuery = v; const pos = el.selectionStart; render(); const n = document.querySelector('[data-ch="foodQuery"]'); n.focus(); n.setSelectionRange(pos, pos); return; }
+      if (e.type === 'input' && !['qty', 'steps', 'dayWeight', 'sportKcal'].includes(ch)) return;
+      if (ds.day) {
+        const day = getDay(ds.day);
+        const m = ds.meal ? findMeal(day, ds.meal) : null;
+        switch (ch) {
+          case 'shift': day.shift = v; break;
+          case 'water': day.water = optNum(v); break;
+          case 'sleep': day.sleep = optNum(v); break;
+          case 'stress': { const x = optNum(v); day.stress = x === null ? null : Math.min(10, Math.max(0, Math.round(x))); if (e.type === 'change') el.value = day.stress ?? ''; break; }
+          case 'steps': day.steps = optNum(v); break;
+          case 'dayWeight': day.weight = optNum(v); break;
+          case 'sportWhat': day.sport.what = v; break;
+          case 'sportTime': day.sport.time = v; break;
+          case 'sportKcal': day.sport.kcal = optNum(v); break;
+          case 'notes': day.notes = v; break;
+          case 'mealTime': if (m) m.time = v; break;
+          case 'mealPlace': if (m) m.place = v; break;
+          case 'mealLabel': if (m) m.label = v || 'Extra'; break;
+          case 'cond': if (m) m.cond = v; break;
+          case 'qty': { const it = itemAt(ds); const q = optNum(v); if (it && q !== null && q >= 0) it.qty = q; break; }
+        }
+        save(); refreshCalc(ds.day); return;
+      }
+      switch (ch) {
+        case 'setName': s.name = v.trim(); break;
+        case 'setClientId': state.clientId = v.trim() || state.clientId; break;
+        case 'setWeight': { const x = num(v, 0); if (x > 0) s.weight = x; break; }
+        case 'setBmr': { const x = num(v, 0); if (x > 0) s.bmr = x; break; }
+        case 'setShiftsEnabled': s.shiftsEnabled = el.checked; save(); render(); return;
+        case 'setSportEnabled': s.sportEnabled = el.checked; save(); render(); return;
+      }
+      save();
+    }
+    document.addEventListener('change', onField);
+    document.addEventListener('input', e => {
+      onField(e);
+      const top = modals[modals.length - 1];
+      if (top && top.opts.dish && (e.target.dataset.ing || ['dfPortions'].includes(e.target.id))) updateDishTotal(top.opts.dish);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.id === 'newShift') { e.preventDefault(); document.querySelector('[data-act="addShift"]').click(); }
+    });
+
+    document.addEventListener('change', e => {
+      if (e.target.id !== 'restoreFile') return;
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data || !Array.isArray(data.foods)) throw new Error('formato');
+          if (!confirm(`Ripristinare il backup? I dati attuali verranno sostituiti.\n${data.foods.length} alimenti, ${(data.dishes || []).length} piatti, ${Object.keys(data.days || {}).length} giorni.`)) return;
+          state = normalize(data); mergeSeed(state); save(); render(); toast('Backup ripristinato');
+        } catch { toast('File non valido: serve un backup completo'); }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    render();
+
+    // ---------- Offline: service worker (richiede HTTPS o localhost) ----------
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      let reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloading) { reloading = true; location.reload(); } });
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        const offer = worker => {
+          const bar = $('#updateBar');
+          bar.classList.add('show');
+          bar.onclick = () => { bar.textContent = 'Aggiornamento…'; worker.postMessage('skipWaiting'); };
+        };
+        if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+        reg.addEventListener('updatefound', () => {
+          const w = reg.installing;
+          w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); });
+        });
+        const check = () => reg.update().catch(() => {});
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      }).catch(() => {});
+    }
+  })();
+  </script>
+</body>
+</html>
